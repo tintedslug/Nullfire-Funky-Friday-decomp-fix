@@ -1,4 +1,4 @@
--- !nocheck
+--!nocheck
 -- NullFire - Funky Friday, single-file bundle.
 -- Built by bundle.py from the ExecLogger capture of 2026-12-03_20-48-46. Every module the hub pulled from GitHub or the
 -- NullFire API is included below; NullFireWindow and Data were VM-packed and are decompiled, with names inferred
