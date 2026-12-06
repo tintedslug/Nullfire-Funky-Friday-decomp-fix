@@ -7599,7 +7599,6 @@ if run_on_actor then
 			[2] = false, -- Is SV
 			[3] = 0, -- hitbox offset
 			[4] = false, -- scroll speed changed?
-			[5] = false, -- [bundle] my field's side, from GameHandler.Field.Side
 		}
 		
 		spawn(run_on_actor, plr:WaitForChild("PlayerScripts"):WaitForChild("ClientActor"), [==[
@@ -7621,7 +7620,8 @@ while not framework do
 end
 
 c[0] = true
-repeat wait(0.01) until c[0] ~= true
+local t0 = os.clock() -- [bundle] some executors copy the table, so the handshake ack never arrives
+repeat wait(0.01) until c[0] ~= true or os.clock() - t0 > 2
 	
 print("FRAMEWORK COMMUNICATION IS READY")
 
@@ -7637,7 +7637,7 @@ while wait(0.01) do
 	local myField = framework.VSRG.GameHandler.Field
 	if myField then
 		c[1] = myField.SVCharts or false
-		c[5] = myField.Side -- [bundle]
+		game.Players.LocalPlayer:SetAttribute("FFSide", myField.Side) -- [bundle] attributes cross the actor boundary even when the table is copied
 		
 		local game = myField.Game
 		if game and game.Metadata then
@@ -7646,6 +7646,7 @@ while wait(0.01) do
 	else
 		c[1] = false
 		c[2] = false
+		game.Players.LocalPlayer:SetAttribute("FFSide", nil) -- [bundle]
 	end
 end
 ]==], test)
@@ -8164,7 +8165,7 @@ spawn(function()
 		if su then
 			wait(5)
 			
-			if not settings.Playing and si and not (actions and actions[5]) then -- [bundle] never nil, never over the game's answer
+			if not settings.Playing and si and not plr:GetAttribute("FFSide") then -- [bundle] never nil, never over the game's answer
 				side = si
 			end
 		else
@@ -8966,8 +8967,9 @@ local function onWindow(window)
 			end
 		end
 		
-		if actions and (actions[5] == "Left" or actions[5] == "Right") then -- [bundle] the game's answer wins
-			side = actions[5]
+		local gameSide = plr:GetAttribute("FFSide") -- [bundle] the game's answer wins
+		if gameSide == "Left" or gameSide == "Right" then
+			side = gameSide
 		end
 		local myField = sharedData.Fields[side]
 		local oppositeField = sharedData.Fields[side == "Left" and "Right" or "Left"]
