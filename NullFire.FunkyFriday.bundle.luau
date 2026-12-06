@@ -5,8 +5,6 @@
 -- from usage (disasm/names_window.py, names_data.py). Lines marked [bundle] are the only edits to the captured code.
 -- Order: modules -> FireLibrary UI file -> game script -> QUtil loader -> KawiCrypt -> launcher.
 
-print("newversion")
-
 (getgenv or function() return _G end)().ISAPEXSCRIPT = nil -- the NullFire loader clears this before running
 
 local NF_BUNDLE = {} -- QUtil module name -> chunk function
